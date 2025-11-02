@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bakery Manager — With Money</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #fff8f0;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 { color: #d2691e; }
+    #output { font-size: 20px; margin: 20px; white-space: pre-line; }
+    input {
+      font-size: 18px;
+      padding: 10px;
+      width: 300px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🍰 Bakery Manager</h1>
+<div id="output">Welcome to your bakery!\nType commands like:\n- serve cupcake\n- hire Mia\n- fire Jake\n- restock donut\n- next day</div>
+<input id="command" placeholder="Type your command here..." autofocus />
+
+<script>
+  const output = document.getElementById("output");
+  const input = document.getElementById("command");
+
+  let inventory = {
+    cupcake: 3,
+    cookie: 3,
+    donut: 3
+  };
+
+  let staff = [
+    { name: "Mia", wage: 10 },
+    { name: "Jake", wage: 8 }
+  ];
+
+  let money = 100;
+  let day = 1;
+
+  function updateStatus() {
+    const inv = `Inventory: 🧁 ${inventory.cupcake} | 🍪 ${inventory.cookie} | 🍩 ${inventory.donut}`;
+    const team = `Staff: ${staff.map(s => s.name).join(", ")}`;
+    const cash = `Money: £${money}`;
+    const today = `Day ${day}`;
+    return `${today}\n${inv}\n${team}\n${cash}`;
+  }
+
+  function respond(text) {
+    output.textContent = `${text}\n\n${updateStatus()}`;
+  }
+
+  input.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      const cmd = input.value.trim().toLowerCase();
+      input.value = "";
+
+      if (cmd.startsWith("serve ")) {
+        const item = cmd.split(" ")[1];
+        if (inventory[item] > 0) {
+          inventory[item]--;
+          money += 5;
+          respond(`✅ You served a ${item}. Earned £5.`);
+        } else {
+          respond(`❌ You're out of ${item}s!`);
+        }
+      } else if (cmd.startsWith("hire ")) {
+        const name = cmd.split(" ")[1];
+        if (!staff.find(s => s.name.toLowerCase() === name)) {
+          const wage = Math.floor(Math.random() * 5) + 6;
+          staff.push({ name, wage });
+          respond(`👩‍🍳 You hired ${name} for £${wage}/day.`);
+        } else {
+          respond(`${name} already works here.`);
+        }
+      } else if (cmd.startsWith("fire ")) {
+        const name = cmd.split(" ")[1];
+        if (staff.find(s => s.name.toLowerCase() === name)) {
+          staff = staff.filter(s => s.name.toLowerCase() !== name);
+          respond(`🔥 You fired ${name}.`);
+        } else {
+          respond(`${name} doesn't work here.`);
+        }
+      } else if (cmd.startsWith("restock ")) {
+        const item = cmd.split(" ")[1];
+        if (inventory[item] !== undefined) {
+          inventory[item] += 3;
+          money -= 5;
+          respond(`📦 You restocked ${item}s for £5.`);
+        } else {
+          respond(`Unknown item: ${item}`);
+        }
+      } else if (cmd === "next day") {
+        let totalWages = staff.reduce((sum, s) => sum + s.wage, 0);
+        money -= totalWages;
+        day++;
+        respond(`📅 A new day begins. You paid £${totalWages} in wages.`);
+      } else {
+        respond(`Unknown command. Try:\n- serve cupcake\n- hire Mia\n- fire Jake\n- restock donut\n- next day`);
+      }
+    }
+  });
+
+  respond("Welcome to your bakery!\nType commands like:\n- serve cupcake\n- hire Mia\n- fire Jake\n- restock donut\n- next day");
+</script>
+
+</body>
+</html>
